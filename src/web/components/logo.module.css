@@ -1,0 +1,27 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+
+  & > svg {
+    width: 17.6px;
+    height: 17.6px;
+  }
+}
+
+.triangle {
+  color: var(--eye-lilac);
+}
+
+.circle {
+  color: var(--eye-cyan);
+}
+
+.square {
+  color: var(--eye-mint);
+}
+
+.name {
+  margin-left: 6px;
+  font: var(--type-en-wordmark);
+}

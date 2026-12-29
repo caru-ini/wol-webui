@@ -1,0 +1,121 @@
+.row {
+  --row-tint: var(--base-paper);
+  --mark: var(--base-stone);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  padding: 14px 12px 14px 18px;
+  border-radius: var(--radius-card);
+  background-color: var(--row-tint);
+  transition: background-color 200ms;
+
+  &[data-status="waking"] {
+    --row-tint: var(--eye-iris-tint);
+    --mark: var(--eye-iris);
+  }
+
+  &[data-status="online"] {
+    --row-tint: var(--eye-mint-tint);
+    --mark: var(--eye-mint);
+  }
+
+  &[data-status="unanswered"] {
+    --row-tint: var(--eye-lilac-tint);
+    --mark: var(--eye-lilac);
+  }
+
+  @media (hover: hover) {
+    &:has(.wake:hover) {
+      background-image: linear-gradient(var(--state-hover), var(--state-hover));
+    }
+  }
+}
+
+.mark {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--mark);
+  transition: color 200ms;
+
+  [data-status="offline"] > & > path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 9px;
+    scale: 0.88;
+    transform-origin: center;
+  }
+
+  [data-status="waking"] > & {
+    animation: turn 4.8s var(--ease-spring) infinite;
+  }
+}
+
+/* The easing runs between each pair of keyframes, so every quarter turn springs, then rests. */
+@keyframes turn {
+  0% {
+    rotate: 0deg;
+  }
+  15%,
+  25% {
+    rotate: 90deg;
+  }
+  40%,
+  50% {
+    rotate: 180deg;
+  }
+  65%,
+  75% {
+    rotate: 270deg;
+  }
+  90%,
+  100% {
+    rotate: 360deg;
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font: var(--type-jp-card-title);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  color: var(--text-ink-2);
+  font: var(--type-jp-body-small);
+  font-variant-numeric: tabular-nums;
+
+  .row:not([data-status="offline"]) & {
+    color: var(--text-ink);
+  }
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The whole row presses the button: waking is harmless, and it is what the row is for. */
+.wake > button::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.menu {
+  position: relative;
+  z-index: 1;
+}

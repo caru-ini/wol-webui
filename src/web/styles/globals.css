@@ -1,0 +1,161 @@
+@import "@fontsource-variable/figtree";
+
+:root {
+  --base-paper: #edf8fe;
+  --base-paper-2: #d6eefa;
+  --base-surface: #fbfcff;
+  --base-rule: #c3d4e0;
+  --base-stone: #b2bfce;
+
+  --text-ink: #0e2336;
+  --text-ink-2: #3a536b;
+
+  --eye-iris: #176297;
+  --eye-iris-tint: #daecfd;
+  --eye-cyan: #1be5ee;
+  --eye-cyan-ink: #06707e;
+  --eye-cyan-tint: #cbf6fb;
+  --eye-mint: #5bdfb7;
+  --eye-mint-ink: #1b735b;
+  --eye-mint-tint: #d0f7e8;
+  --eye-lilac: #c8a5f0;
+  --eye-lilac-ink: #6b46a0;
+  --eye-lilac-tint: #efe4fd;
+
+  --stop-ink: #a3342a;
+  --stop-tint: #ffe1dc;
+
+  --state-hover: rgb(14 35 54 / 0.08);
+  --state-pressed: rgb(14 35 54 / 0.1);
+  --state-hover-on-ink: rgb(251 252 255 / 0.08);
+  --state-pressed-on-ink: rgb(251 252 255 / 0.1);
+
+  --radius-pill: 999px;
+  --radius-panel: 28px;
+  --radius-card: 22px;
+  --radius-inset: 16px;
+
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+
+  --type-en-wordmark: 800 22px / 1 var(--font-sans);
+  --type-en-meta: 700 13px / 1.4 var(--font-sans);
+  --type-jp-panel-title: 700 38px / 1.25 var(--font-sans);
+  --type-jp-card-title: 700 21px / 1.25 var(--font-sans);
+  --type-jp-body: 400 15px / 1.75 var(--font-sans);
+  --type-jp-body-small: 400 14px / 1.7 var(--font-sans);
+  --type-jp-caption: 400 13px / 1.6 var(--font-sans);
+  --type-jp-label: 700 14px / 1 var(--font-sans);
+
+  /* A spring with damping ratio 0.6; the duration sets its stiffness. */
+  --ease-spring: linear(
+    0,
+    0.075,
+    0.2481,
+    0.4562,
+    0.6567,
+    0.8248,
+    0.9503,
+    1.0326,
+    1.0777,
+    1.0941,
+    1.0909,
+    1.0764,
+    1.0572,
+    1.0377,
+    1.0207,
+    1.0076,
+    0.9987,
+    0.9935,
+    0.9913,
+    0.9912,
+    0.9923,
+    0.994,
+    0.9959,
+    0.9976,
+    1
+  );
+  --duration-spring-fast: 360ms;
+
+  --page-gutter: 40px;
+
+  color-scheme: light;
+}
+
+@media (width < 768px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  background: var(--base-surface);
+  color: var(--text-ink);
+  font: var(--type-jp-body);
+}
+
+/* Keeps the z-indexes of the page below the dialogs and menus, which mount after #app. */
+#app {
+  isolation: isolate;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--text-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

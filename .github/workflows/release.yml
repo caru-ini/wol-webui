@@ -1,0 +1,51 @@
+name: Release
+
+# A version tag publishes that release: a binary for each Linux architecture, both built here, as Bun
+# cross-compiles.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache: a release must not build with tools another workflow left behind.
+      - uses: jdx/mise-action@7a4e45a543138629540c9a1616d08632b893e492 # v5.0.1
+        with:
+          version: 2026.9.18
+          cache: false
+      - run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:binary
+      - run: |
+          for arch in x64 arm64; do
+            dir="build/wol-webui-linux-$arch"
+            mkdir -p "$dir"
+            pnpm build:binary --target="bun-linux-$arch" --outfile "$dir/wol-webui"
+            rm "$dir/wol-webui.map"
+            cp LICENSE .env.example contrib/systemd/wol-webui.service "$dir/"
+          done
+          test "v$(build/wol-webui-linux-x64/wol-webui --version)" = "$GITHUB_REF_NAME"
+          mkdir release
+          for dir in build/*; do
+            tar -C build --owner=0 --group=0 --numeric-owner -czf "release/${dir#build/}.tar.gz" "${dir#build/}"
+          done
+          cd release
+          sha256sum -- * > SHA256SUMS
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

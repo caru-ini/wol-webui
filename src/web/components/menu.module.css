@@ -1,0 +1,48 @@
+.positioner {
+  z-index: 2;
+}
+
+.popup {
+  min-width: 184px;
+  padding: 6px;
+  border: 1px solid var(--base-rule);
+  border-radius: var(--radius-inset);
+  background-color: var(--base-surface);
+  box-shadow: 0 6px 18px rgb(14 35 54 / 0.16);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 150ms,
+    scale 150ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: var(--type-jp-label);
+  cursor: default;
+  outline: none;
+
+  &[data-highlighted] {
+    background-color: var(--state-hover);
+  }
+
+  &[data-tone="danger"] {
+    color: var(--stop-ink);
+  }
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+  }
+}

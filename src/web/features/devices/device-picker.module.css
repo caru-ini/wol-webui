@@ -1,0 +1,85 @@
+.intro {
+  color: var(--text-ink-2);
+  font: var(--type-jp-body-small);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius-inset);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-inset);
+  background-color: var(--base-paper);
+  text-align: left;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-image: linear-gradient(var(--state-hover), var(--state-hover));
+    }
+  }
+
+  &:active {
+    background-image: linear-gradient(var(--state-pressed), var(--state-pressed));
+  }
+
+  /* The list scrolls and would cut an outline off. */
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 3px var(--text-ink);
+  }
+}
+
+.name {
+  overflow: hidden;
+  font: 700 14px / 1.5 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  color: var(--text-ink-2);
+  font: var(--type-jp-caption);
+}
+
+.manual {
+  flex: none;
+}
+
+.looking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  color: var(--text-ink-2);
+  font: var(--type-jp-caption);
+
+  & > svg {
+    width: 18px;
+    height: 18px;
+    color: var(--eye-iris);
+    animation: spin 1.2s var(--ease-spring) infinite;
+  }
+}
+
+@keyframes spin {
+  60%,
+  100% {
+    rotate: 72deg;
+  }
+}

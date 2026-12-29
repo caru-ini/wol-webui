@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://json.schemastore.org/pnpm-workspace.json
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vitest@*: 5.1.2
+
+allowBuilds:
+  esbuild: true
+  lefthook: true
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/router-plugin":
+    skills: false

@@ -1,0 +1,64 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  min-height: 100dvh;
+  background-color: rgb(14 35 54 / 0.32);
+  transition: opacity 150ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(480px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 28px;
+  overflow: auto;
+  border-radius: var(--radius-panel);
+  background-color: var(--base-surface);
+  translate: -50% -50%;
+  transition:
+    opacity 150ms,
+    scale 150ms;
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+
+  & > button {
+    background-color: var(--base-paper);
+  }
+}
+
+.title {
+  font: var(--type-jp-card-title);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (width < 768px) {
+  .popup {
+    padding: 22px;
+  }
+}
