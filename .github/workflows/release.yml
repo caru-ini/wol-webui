@@ -37,7 +37,7 @@ jobs:
             mkdir -p "$dir"
             pnpm build:binary --target="bun-linux-$arch" --outfile "$dir/wol-webui"
             rm "$dir/wol-webui.map"
-            cp LICENSE .env.example contrib/systemd/wol-webui.service "$dir/"
+            cp LICENSE "$dir/"
           done
           test "v$(build/wol-webui-linux-x64/wol-webui --version)" = "$GITHUB_REF_NAME"
           mkdir release

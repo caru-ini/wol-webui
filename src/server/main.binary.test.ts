@@ -48,7 +48,7 @@ test("names missing settings in one line", () => {
   );
 });
 
-test("runs alone with an encrypted .env", async () => {
+test("runs alone, with its settings in .env", async () => {
   const port = await freePort();
   const origin = `http://127.0.0.1:${port}`;
   writeFileSync(
@@ -63,13 +63,6 @@ test("runs alone with an encrypted .env", async () => {
       `OIDC_CLIENT_SECRET=${issuer.oidc.clientSecret}`,
     ].join("\n"),
   );
-  const encrypted = Bun.spawnSync(
-    [join(ROOT, "node_modules/.bin/dotenvx"), "encrypt", "--no-armor", "--no-native"],
-    { cwd: dir, env },
-  );
-  expect(encrypted.exitCode).toBe(0);
-  expect(readFileSync(join(dir, ".env"), "utf8")).not.toContain(issuer.oidc.clientSecret);
-
   server = Bun.spawn([BINARY], {
     cwd: dir,
     env,

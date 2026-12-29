@@ -7,9 +7,9 @@ dist/
 .tanstack/
 src/web/routeTree.gen.ts
 
-# Yours alone: this repository is public. .env.example is the committed template.
-.env
-.env.keys
+# Real settings never go in this public repository, encrypted or not. .env.example has made-up ones.
+.env*
+!.env.example
 
 *.log
 .DS_Store

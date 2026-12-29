@@ -1,6 +1,5 @@
-# Runs wol-webui at boot as a user of its own. Its settings are /etc/wol-webui/.env, encrypted with
-# dotenvx so that this user may read it; the key stays in .env.keys, which only systemd (root) reads.
-# README.md has the commands that install it.
+# Written by `wol-webui service install`. Settings are in /etc/wol-webui.env, which only root reads:
+# systemd hands them to a user made for this service.
 
 [Unit]
 Description=wol-webui
@@ -11,9 +10,8 @@ After=network-online.target
 [Service]
 DynamicUser=yes
 StateDirectory=wol-webui
-WorkingDirectory=/etc/wol-webui
 Environment=DATA_DIR=/var/lib/wol-webui
-EnvironmentFile=-/etc/wol-webui/.env.keys
+EnvironmentFile=/etc/wol-webui.env
 ExecStart=/usr/local/bin/wol-webui
 # ping needs it, and DynamicUser keeps ping from getting it from its own file.
 AmbientCapabilities=CAP_NET_RAW

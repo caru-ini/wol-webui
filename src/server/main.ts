@@ -12,14 +12,19 @@ import { readGateways } from "./network/gateway.ts";
 import { nodeStatus } from "./network/netbios.ts";
 import { ping } from "./network/ping.ts";
 import { createSweeper, sweep } from "./network/sweep.ts";
+import { installService, uninstallService } from "./service.ts";
 import { VERSION } from "./version.ts";
 
 const USAGE = `wol-webui ${VERSION}: a Wake-on-LAN web UI
 
-Usage: wol-webui [--version | --help]
+Usage:
+  wol-webui                              run it here
+  wol-webui service install              run it now and at every boot, or update it (as root)
+  wol-webui service uninstall [--purge]  undo that; --purge deletes the settings and devices too
+  wol-webui --version | --help
 
-Settings come from the environment, then from .env in the current directory. A .env encrypted with
-dotenvx is decrypted with DOTENV_PRIVATE_KEY, or with the .env.keys next to it.
+\`service install\` asks for its settings. Without it they come from the environment, then from .env in
+the current directory:
 
   APP_URL             where browsers open it, such as http://192.168.1.10:3030 (required)
   OIDC_ISSUER         the OpenID Connect provider (required)
@@ -33,7 +38,7 @@ https://github.com/caru-ini/wol-webui
 `;
 
 const serve = async () => {
-  const config = loadConfig(process.env, process.cwd());
+  const config = loadConfig(process.env);
   const db = openDatabase(config.dataDir);
   const sweeper = createSweeper(sweep);
   const monitor = createMonitor(db, { findIps, ping, nodeStatus }, sweeper);
@@ -49,14 +54,20 @@ const serve = async () => {
   await monitor.run();
 };
 
-const [flag] = process.argv.slice(2);
-if (flag === "--version") {
-  console.log(VERSION);
-} else if (flag === "--help") {
-  process.stdout.write(USAGE);
-} else if (flag === undefined) {
+const args = process.argv.slice(2).join(" ");
+const COMMANDS: Record<string, () => void | Promise<void>> = {
+  "": serve,
+  "service install": installService,
+  "service uninstall": () => uninstallService(false),
+  "service uninstall --purge": () => uninstallService(true),
+  "--version": () => console.log(VERSION),
+  "--help": () => console.log(USAGE),
+};
+
+const command = COMMANDS[args];
+if (command) {
   try {
-    await serve();
+    await command();
   } catch (error) {
     if (!(error instanceof ConfigError)) {
       throw error;
@@ -65,6 +76,6 @@ if (flag === "--version") {
     process.exitCode = 1;
   }
 } else {
-  process.stderr.write(`Unknown option ${flag}\n\n${USAGE}`);
+  console.error(`Unknown command: ${args}\n\n${USAGE}`);
   process.exitCode = 1;
 }

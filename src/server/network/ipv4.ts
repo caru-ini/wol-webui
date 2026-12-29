@@ -32,6 +32,10 @@ const VIRTUAL = /^(docker|veth|br-|virbr|vnet|cni|flannel|cali|tailscale|zt|wg|t
 /** Whether an interface leads to containers, VMs, or a VPN instead of the LAN. */
 export const isVirtual = (name: string) => VIRTUAL.test(name);
 
+/** This machine's address in the LAN. */
+export const lanAddress = (interfaces: Interfaces) =>
+  external(interfaces).find(({ name, size }) => !isVirtual(name) && size > 2)?.info.address;
+
 const LARGEST_SUBNET = 2 ** (32 - 22);
 
 /** The other hosts of the local subnets that are small enough to ask one by one. */

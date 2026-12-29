@@ -14,11 +14,11 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm run --parallel \"/^dev:/\"",
-    "dev:server": "bun --no-env-file --watch src/server/main.ts",
+    "dev:server": "bun --watch src/server/main.ts",
     "dev:web": "vp dev",
     "build": "pnpm build:web && pnpm build:binary --outfile dist/wol-webui",
     "build:web": "vp build",
-    "build:binary": "bun build --compile --minify --sourcemap --no-compile-autoload-dotenv --no-compile-autoload-bunfig --define \"WOL_WEBUI_VERSION='$npm_package_version'\" --asset ./dist/web --asset ./migrations src/server/main.ts",
+    "build:binary": "bun build --compile --minify --sourcemap --no-compile-autoload-bunfig --define \"WOL_WEBUI_VERSION='$npm_package_version'\" --asset ./dist/web --asset ./migrations src/server/main.ts",
     "check": "vp check --fix",
     "check:ci": "vp check",
     "check-types": "tsr generate && rm -rf .css-types && tcm -a -s -p '**/*.module.css' -o .css-types src && tsc --noEmit",
@@ -29,7 +29,6 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
-    "@dotenvx/dotenvx": "^2.38.2",
     "@fontsource-variable/figtree": "^6.0.0",
     "@hono/zod-validator": "^0.9.3",
     "@phosphor-icons/react": "^2.1.10",

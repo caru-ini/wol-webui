@@ -8,22 +8,26 @@ People sign in with an OpenID Connect provider such as [Pocket ID](https://pocke
 
 ## Install
 
-Needs a Linux distribution with glibc, and `ping`.
+Needs a Linux machine with glibc, systemd, and `ping`, such as Debian or Ubuntu. As root:
 
 ```sh
 arch=x64 # or arm64
-curl -fLO "https://github.com/caru-ini/wol-webui/releases/latest/download/wol-webui-linux-$arch.tar.gz"
-tar -xzf "wol-webui-linux-$arch.tar.gz"
-sudo install "wol-webui-linux-$arch/wol-webui" /usr/local/bin/
+curl -fL "https://github.com/caru-ini/wol-webui/releases/latest/download/wol-webui-linux-$arch.tar.gz" | tar -xz
+"wol-webui-linux-$arch/wol-webui" service install
 ```
+
+`service install` asks for the address and the sign-in client, copies the binary to `/usr/local/bin`,
+and starts it now and at every boot. To update, run the same commands with the new release: it asks
+nothing again and keeps the devices.
 
 `SHA256SUMS` in the release has the checksums.
 
-### Create the Pocket ID client
+### The sign-in client
 
-In Pocket ID, add an OIDC client:
+`service install` shows the callback URL to register, `<APP_URL>/auth/callback`. In Pocket ID, add an
+OIDC client:
 
-- **Callback URL**: `<APP_URL>/auth/callback`, such as `http://192.168.1.10:3030/auth/callback`
+- **Callback URL**: the one it shows, such as `http://192.168.1.10:3030/auth/callback`
 - **Public client**: off, as wol-webui keeps the client secret on the server
 - **PKCE**: on
 - **Allowed user groups**: the groups that may use wol-webui
@@ -31,46 +35,32 @@ In Pocket ID, add an OIDC client:
 wol-webui has no list of its own: whoever Pocket ID lets sign in to this client can add, change, and
 wake devices. Without a group, that is every user of your Pocket ID.
 
-A session lasts 30 days, even if the person loses access in Pocket ID meanwhile. Delete
-`wol-webui.db*` in `DATA_DIR` to sign everyone out; this deletes the devices as well.
+A session lasts 30 days, even if the person loses access in Pocket ID meanwhile.
 
-### Configure
+### Settings
 
-Settings come from the environment, then from `.env` in the directory wol-webui runs in.
+They are in `/etc/wol-webui.env`, which only root can read. After changing one, run
+`systemctl restart wol-webui`. `journalctl -u wol-webui` shows its messages.
 
-| Name                 | Default                    | What                                                                 |
-| -------------------- | -------------------------- | -------------------------------------------------------------------- |
-| `APP_URL`            | required                   | Where browsers open it, without a path: `https://wol.example.com`    |
-| `OIDC_ISSUER`        | required                   | The provider's address                                               |
-| `OIDC_CLIENT_ID`     | required                   |                                                                      |
-| `OIDC_CLIENT_SECRET` | required                   |                                                                      |
-| `HOST`               | `0.0.0.0`                  | The address to listen on; `127.0.0.1` behind a proxy on this machine |
-| `PORT`               | `3030`                     |                                                                      |
-| `DATA_DIR`           | `~/.local/share/wol-webui` | Where the database goes                                              |
+| Name                 | Default   | What                                                                 |
+| -------------------- | --------- | -------------------------------------------------------------------- |
+| `APP_URL`            | required  | Where browsers open it, without a path: `https://wol.example.com`    |
+| `OIDC_ISSUER`        | required  | The provider's address                                               |
+| `OIDC_CLIENT_ID`     | required  |                                                                      |
+| `OIDC_CLIENT_SECRET` | required  |                                                                      |
+| `HOST`               | `0.0.0.0` | The address to listen on; `127.0.0.1` behind a proxy on this machine |
+| `PORT`               | `3030`    |                                                                      |
 
-Encrypt `.env` with [dotenvx](https://dotenvx.com); wol-webui decrypts it by itself:
+`service install` takes the required ones from the environment instead of asking when they are set there.
 
-```sh
-cp wol-webui-linux-$arch/.env.example .env
-$EDITOR .env
-dotenvx encrypt --no-armor --no-native
-```
-
-This writes the key to `.env.keys`. wol-webui takes it from there, or from `DOTENV_PRIVATE_KEY` in
-the environment.
-
-### Run it at boot
+### Remove
 
 ```sh
-sudo install -d /etc/wol-webui
-sudo install -m 644 .env /etc/wol-webui/
-sudo install -m 600 .env.keys /etc/wol-webui/
-sudo install -m 644 "wol-webui-linux-$arch/wol-webui.service" /etc/systemd/system/
-sudo systemctl enable --now wol-webui
+wol-webui service uninstall         # keeps the settings and the devices
+wol-webui service uninstall --purge # deletes them too
 ```
 
-The unit runs wol-webui as a user of its own, which can read `.env` and not `.env.keys`. Its database
-is in `/var/lib/wol-webui`.
+The database is in `/var/lib/wol-webui`.
 
 ## How it works
 
