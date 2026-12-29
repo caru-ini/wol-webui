@@ -119,4 +119,4 @@ To release, set the version in `package.json`, commit, and push the tag `v<versi
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Each release has `THIRD_PARTY_NOTICES.md` with the licenses of what is in the binary.
