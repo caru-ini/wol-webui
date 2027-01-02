@@ -203,6 +203,7 @@ describe("protection", () => {
     ["GET", "/api/session"],
     ["GET", "/api/devices"],
     ["GET", "/api/neighbours"],
+    ["POST", "/api/neighbours/scan"],
     ["GET", "/api/nothing"],
   ])("%s %s needs a session", async (method, path) => {
     const response = await call(method, path, undefined, { cookie: "wol_session=x" });

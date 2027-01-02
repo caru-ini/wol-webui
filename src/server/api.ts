@@ -37,6 +37,10 @@ export const createApi = (db: Db, monitor: Monitor, neighbours: Neighbours) => {
   return new Hono<{ Variables: { user: SessionUser } }>()
     .get("/session", (c) => c.json({ user: c.get("user") }))
     .get("/neighbours", async (c) => c.json(await neighbours.list()))
+    .post("/neighbours/scan", (c) => {
+      neighbours.scan();
+      return c.body(null, 204);
+    })
     .get("/devices", (c) => c.json({ devices: list() }))
     .post("/devices", deviceInput, (c) => {
       const input = c.req.valid("json");

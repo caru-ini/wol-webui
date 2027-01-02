@@ -110,7 +110,7 @@ test("leaves out saved devices, the gateway, this machine, and virtual interface
   expect((await settled(neighbours)).map(({ ip }) => ip)).toEqual(["192.0.2.5"]);
 });
 
-test("answers at once, and is looking until the names of what the sweep found are in", async () => {
+test("is looking until the scan is over and the names of what it found are in", async () => {
   const table = [at(10, "02:00:00:00:00:10")];
   const sweep = Promise.withResolvers<void>();
   const name = Promise.withResolvers<{ name: string }>();
@@ -121,7 +121,10 @@ test("answers at once, and is looking until the names of what the sweep found ar
     }),
     createSweeper(() => sweep.promise),
   );
+  neighbours.scan();
   expect(await neighbours.list()).toMatchObject({ looking: true, neighbours: [{ name: null }] });
+  await Bun.sleep(5);
+  expect(await neighbours.list()).toMatchObject({ looking: true });
 
   table.push(at(11, "02:00:00:00:00:11"));
   sweep.resolve();
@@ -135,7 +138,24 @@ test("answers at once, and is looking until the names of what the sweep found ar
   });
 });
 
-test("sweeps again after 30 seconds, and keeps names for some minutes", async () => {
+test("is still looking when the scan ends while the list is being read", async () => {
+  const sweep = Promise.withResolvers<void>();
+  const table = Promise.withResolvers<ArpEntry[]>();
+  const neighbours = createNeighbours(
+    db,
+    network([], { readArp: () => table.promise }),
+    createSweeper(() => sweep.promise),
+  );
+  neighbours.scan();
+  const reading = neighbours.list();
+  sweep.resolve();
+  await Bun.sleep(1);
+  table.resolve([]);
+  expect(await reading).toEqual({ looking: true, neighbours: [] });
+  expect(await neighbours.list()).toEqual({ looking: false, neighbours: [] });
+});
+
+test("sweeps only for a scan, and keeps names for some minutes", async () => {
   let sweeps = 0;
   let asked = 0;
   const neighbours = createNeighbours(
@@ -152,15 +172,14 @@ test("sweeps again after 30 seconds, and keeps names for some minutes", async ()
     }),
   );
   await settled(neighbours);
-  setSystemTime(START + 29_000);
+  expect([sweeps, asked]).toEqual([0, 1]);
+  neighbours.scan();
+  neighbours.scan();
   await settled(neighbours);
   expect([sweeps, asked]).toEqual([1, 1]);
-  setSystemTime(START + 30_000);
-  await settled(neighbours);
-  expect([sweeps, asked]).toEqual([2, 1]);
   setSystemTime(START + 5 * 60_000);
   await settled(neighbours);
-  expect(asked).toBe(2);
+  expect([sweeps, asked]).toEqual([1, 2]);
 });
 
 test("shares one sweep with the monitor", async () => {
@@ -183,6 +202,7 @@ test("shares one sweep with the monitor", async () => {
   const check = monitor.checkDue();
   const neighbours = createNeighbours(db, network([]), sweeper);
   await Bun.sleep(1);
+  neighbours.scan();
   expect(await neighbours.list()).toEqual({ looking: true, neighbours: [] });
   running.resolve();
   await check;

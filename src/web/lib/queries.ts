@@ -22,6 +22,6 @@ export const neighboursQuery = queryOptions({
   queryKey: ["neighbours"],
   queryFn: () => parseResponse(api.neighbours.$get()),
   refetchInterval: ({ state }) => (state.data?.looking ? 1000 : false),
-  // Each opening of the dialog looks again.
+  // Each opening of the dialog reads the list again.
   gcTime: 0,
 });

@@ -24,16 +24,12 @@ export const sweep = async (interfaces: Interfaces = networkInterfaces()) => {
 /** Lets everyone who needs a sweep share the one that is running. */
 export const createSweeper = (run: () => Promise<void>) => {
   let running: Promise<void> | null = null;
-  let startedAt = 0;
   return {
-    /** Joins the running sweep or starts one; null when one started within `maxAge`. */
-    sweep: (maxAge = 0) => {
-      if (!running && Date.now() - startedAt >= maxAge) {
-        startedAt = Date.now();
-        running = run().finally(() => {
-          running = null;
-        });
-      }
+    /** Joins the running sweep or starts one. */
+    sweep: () => {
+      running ??= run().finally(() => {
+        running = null;
+      });
       return running;
     },
   };

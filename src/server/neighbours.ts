@@ -7,7 +7,6 @@ import { makerOf } from "./network/maker.ts";
 import type { NodeStatus } from "./network/netbios.ts";
 import type { Sweeper } from "./network/sweep.ts";
 
-const SWEEP_AFTER = 30_000;
 const NAME_LASTS = 5 * 60_000;
 
 export type NeighbourNetwork = {
@@ -20,10 +19,15 @@ export type NeighbourNetwork = {
 
 const rank = ({ name, maker }: Neighbour) => (name ? 0 : maker ? 1 : 2);
 
+const logFailure = (error: unknown) => {
+  console.error("Looking for neighbours failed:", error);
+};
+
 /** Finds the machines of the local network that could be added as devices. */
 export const createNeighbours = (db: Db, network: NeighbourNetwork, sweeper: Sweeper) => {
   const names = new Map<string, { name: string | null; at: number }>();
-  let looking: Promise<void> | null = null;
+  let naming: Promise<void> | null = null;
+  let scanning: Promise<void> | null = null;
 
   const find = async () => {
     const [table, gateways] = await Promise.all([network.readArp(), network.readGateways()]);
@@ -59,31 +63,30 @@ export const createNeighbours = (db: Db, network: NeighbourNetwork, sweeper: Swe
     );
   };
 
-  /** Null when there is nothing to look up. */
-  const look = (known: ArpEntry[]) => {
-    const sweeping = sweeper.sweep(SWEEP_AFTER);
-    if (!sweeping && !known.some(needsName)) {
-      return null;
-    }
-    const work = async () => {
-      await Promise.all([lookUpNames(known), sweeping]);
-      await lookUpNames(await find());
-    };
-    return work()
-      .catch((error: unknown) => {
-        console.error("Looking for neighbours failed:", error);
-      })
+  /** Sends to every address of the local networks, so it runs only when someone asks for it. */
+  const scan = () => {
+    scanning ??= sweeper
+      .sweep()
+      .catch(logFailure)
       .finally(() => {
-        looking = null;
+        scanning = null;
       });
   };
 
-  /** Answers with what is known, and looks for more in the background. */
+  /** Answers with what the ARP table has, and looks up missing names in the background. */
   const list = async () => {
+    // A scan that ends while this reads the table can have found more than `known` has.
+    const mayMiss = scanning !== null;
     const known = await find();
     const makers = await Promise.all(known.map(({ mac }) => makerOf(mac)));
     // No await from here on: a name that comes in between would go missing with `looking` false.
-    looking ??= look(known);
+    if (known.some(needsName)) {
+      naming ??= lookUpNames(known)
+        .catch(logFailure)
+        .finally(() => {
+          naming = null;
+        });
+    }
     const neighbours = known
       .map(({ ip, mac }, index): Neighbour => ({
         ip,
@@ -93,10 +96,10 @@ export const createNeighbours = (db: Db, network: NeighbourNetwork, sweeper: Swe
       }))
       // The sort is stable, so each group stays ordered by address.
       .toSorted((a, b) => rank(a) - rank(b));
-    return { neighbours, looking: looking !== null };
+    return { neighbours, looking: mayMiss || naming !== null || scanning !== null };
   };
 
-  return { list };
+  return { list, scan };
 };
 
 export type Neighbours = ReturnType<typeof createNeighbours>;
